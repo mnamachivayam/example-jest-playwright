@@ -12,7 +12,7 @@ export function GameStatus({ currentPlayer, winner, isDraw, setup }: GameStatusP
   const currentName = currentPlayer === 'X' ? player1.name : player2.name
   const isAiThinking = mode === 'pva' && currentPlayer === 'O' && !winner && !isDraw
 
-  const turnText = isAiThinking ? `${player2.name} is thinking...` : `${currentName}'s turn`
+  const turnText = isAiThinking ? `${player2.name} is thinking...` : `${currentName}'s with turn`
 
   let resultText = ''
   if (winner) {

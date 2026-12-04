@@ -1,0 +1,61 @@
+name: One Shot PR - Smart Tests Demo
+
+on:
+  # push:
+  #   branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  SMART_TESTS_TOKEN: ${{ secrets.SMART_TESTS_TOKEN }}
+  SMART_TESTS_REPORT_ERROR: 1
+
+jobs:
+  example-playwright-e2e-tests:
+    name: e2e-tests
+    runs-on: ubuntu-24.04-arm # ubuntu-latest
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          cache: npm
+          node-version-file: .nvmrc
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Install Smart Tests CLI
+        run: pip install smart-tests-cli
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Subset e2e tests
+        run: |
+          smart-tests verify
+          find e2e/smart-tests -name '*.spec.ts' | sed 's|^e2e/smart-tests/||' | sort > all-e2e.txt
+          echo "--- all tests ---"; cat all-e2e.txt
+          smart-tests subset --from-github-actions --target 70% \
+             playwright < all-e2e.txt > subset-e2e.txt
+          echo "--- subset tests ---"; cat subset-e2e.txt
+
+      - name: Run subset e2e tests
+        run: |
+          if [ ! -s subset-e2e.txt ]; then
+            echo "Empty subset - nothing to run"; exit 0
+          fi
+          npm run test:e2e:smart-patterns -- $(cat subset-e2e.txt)
+
+      - name: Store Test Results for Smart Tests
+        if: always()
+        uses: cloudbees-oss/smart-tests-results-upload-action@v1
+        with:
+          files: test-results/playwright-smart-junit.xml
