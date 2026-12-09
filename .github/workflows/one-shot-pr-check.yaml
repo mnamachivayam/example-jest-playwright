@@ -6,8 +6,15 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  id-token: write   # required so GitHub mints an OIDC id-token for the job
+  contents: read
+
 env:
-  SMART_TESTS_TOKEN: ${{ secrets.SMART_TESTS_TOKEN_CBP }}
+  # Enables the generic OIDC flow: the CLI fetches the id-token from the runner
+  # and presents it as its bearer.
+  SMART_TESTS_GITHUB_OIDC_TOKEN_AUTH: '1'
+  # SMART_TESTS_TOKEN: ${{ secrets.SMART_TESTS_TOKEN_CBP }}
   SMART_TESTS_REPORT_ERROR: 1
 
 jobs:
