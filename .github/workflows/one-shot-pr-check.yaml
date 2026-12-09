@@ -47,7 +47,8 @@ jobs:
 
       - name: Subset e2e tests
         run: |
-          smart-tests verify
+          smart-tests verify --oidc
+          # eval "$(smart-tests verify --oidc)"
           find e2e/smart-tests -name '*.spec.ts' | sed 's|^e2e/smart-tests/||' | sort > all-e2e.txt
           echo "--- all tests ---"; cat all-e2e.txt
           smart-tests subset --from-github-actions --target 70% \
